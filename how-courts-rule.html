@@ -94,6 +94,20 @@
 
 						<h2>3. Who is your judge?</h2>
 						<p>It is important to understand who is in control of your custody and trial. Do research about your judge. Some judges face public backlash and may help you better understand what type of person they are. This helps fight confirmation biases within narcissistic judges. Keep in mind the power of these positions and who is attracted to them. Judges are required to have been an attorney for many years. Both attorneys and judges have higher rates of Narcissistic Personality Disorder and Antisocial Personality Disorder than other occupations.</p>
+
+						<!-- Interactive Knowledge Check -->
+						<hr />
+						<div class="box" style="background-color: #f9fafb; border-left: 4px solid #2d313c; margin: 2em 0;">
+							<h3 style="margin-top: 0;">Practice Check: Understanding Family Courts</h3>
+							<p style="font-size: 0.9em; color: #555;">Test your understanding of how family court structure differs from criminal court.</p>
+							<div id="quiz-container"></div>
+						</div>
+
+						<!-- Page Flow Navigation -->
+						<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1em; margin-top: 2em;">
+							<a href="index.html" class="button">← Previous: Home</a>
+							<a href="who-is-your-judge.html" class="button primary">Next: Who Really Is Your Judge? →</a>
+						</div>
 					</div>
 				</div>
 
@@ -140,6 +154,104 @@
 			<script src="assets/js/breakpoints.min.js"></script>
 			<script src="assets/js/util.js"></script>
 			<script src="assets/js/main.js"></script>
+			<script>
+			(function() {
+				const quizData = [
+					{
+						q: "1. Who typically determines both the facts and the final verdict in a U.S. family court proceeding?",
+						options: [
+							"A 12-person jury of peers",
+							"The presiding judge acting alone",
+							"A panel of three appellate magistrates",
+							"The court-appointed custody evaluator"
+						],
+						answer: 1,
+						explanation: "Unlike criminal trials where a jury decides the facts, family court proceedings usually rely solely on a single judge as both judge and jury."
+					},
+					{
+						q: "2. Why do many litigants appear without legal representation in family court?",
+						options: [
+							"Attorneys are legally barred from custody hearings",
+							"Because family court is a civil matter, court-appointed attorneys are rarely guaranteed or affordable",
+							"Only the petitioner is permitted to retain counsel",
+							"Public defenders automatically represent both parents"
+						],
+						answer: 1,
+						explanation: "Because family court is classified as a civil proceeding rather than criminal, parties have no constitutional right to a public defender and often cannot afford private counsel."
+					},
+					{
+						q: "3. Under Kansas statute K.S.A. § 23-3315, what subjective standard governs non-parental visitation rulings?",
+						options: [
+							"Proof beyond a reasonable doubt",
+							"Clear and convincing forensic evidence",
+							"The 'best interest of a child' standard",
+							"Mandatory unanimous family mediation"
+						],
+						answer: 2,
+						explanation: "K.S.A. § 23-3315 relies on the broad, subjective 'best interest of a child' standard, giving wide discretion to the presiding judge."
+					}
+				];
+				renderPseudoQuiz("quiz-container", quizData);
+			})();
+
+			function renderPseudoQuiz(containerId, questions) {
+				const container = document.getElementById(containerId);
+				if (!container) return;
+				let html = "";
+				questions.forEach((item, qIdx) => {
+					html += `<div style="margin-bottom: 1.5em; padding-bottom: 1em; border-bottom: 1px solid #e1e4e8;">
+						<p style="font-weight: 700; margin-bottom: 0.75em;">${item.q}</p>`;
+					item.options.forEach((opt, oIdx) => {
+						html += `<div style="margin-bottom: 0.4em;">
+							<input type="radio" id="${containerId}_q${qIdx}_o${oIdx}" name="${containerId}_q${qIdx}" value="${oIdx}">
+							<label for="${containerId}_q${qIdx}_o${oIdx}" style="font-weight: 400; cursor: pointer;">${opt}</label>
+						</div>`;
+					});
+					html += `<div id="${containerId}_fb_${qIdx}" style="display: none; margin-top: 0.75em; padding: 0.75em; border-radius: 4px; font-size: 0.9em;"></div>
+					</div>`;
+				});
+				html += `<ul class="actions" style="margin-bottom: 0;">
+					<li><button type="button" class="button primary small" onclick="gradePseudoQuiz('${containerId}')">Check Answers</button></li>
+					<li><button type="button" class="button small" onclick="resetPseudoQuiz('${containerId}')">Reset</button></li>
+				</ul>
+				<p id="${containerId}_score" style="font-weight: 700; margin-top: 1em; margin-bottom: 0;"></p>`;
+				container.innerHTML = html;
+				container._questions = questions;
+			}
+
+			function gradePseudoQuiz(containerId) {
+				const container = document.getElementById(containerId);
+				const questions = container._questions;
+				let score = 0;
+				questions.forEach((item, qIdx) => {
+					const selected = document.querySelector(`input[name="${containerId}_q${qIdx}"]:checked`);
+					const fb = document.getElementById(`${containerId}_fb_${qIdx}`);
+					fb.style.display = "block";
+					if (!selected) {
+						fb.style.backgroundColor = "#fff3cd";
+						fb.style.color = "#856404";
+						fb.innerHTML = "Please select an answer.";
+						return;
+					}
+					if (parseInt(selected.value, 10) === item.answer) {
+						score++;
+						fb.style.backgroundColor = "#d4edda";
+						fb.style.color = "#155724";
+						fb.innerHTML = `<strong>Correct!</strong> ${item.explanation}`;
+					} else {
+						fb.style.backgroundColor = "#f8d7da";
+						fb.style.color = "#721c24";
+						fb.innerHTML = `<strong>Incorrect.</strong> ${item.explanation}`;
+					}
+				});
+				document.getElementById(`${containerId}_score`).textContent = `Score: ${score} out of ${questions.length}`;
+			}
+
+			function resetPseudoQuiz(containerId) {
+				const container = document.getElementById(containerId);
+				renderPseudoQuiz(containerId, container._questions);
+			}
+			</script>
 
 	</body>
 </html>
