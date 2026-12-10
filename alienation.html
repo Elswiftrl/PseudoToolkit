@@ -177,6 +177,20 @@
 							"Is this condition recognized anywhere within the DSM-5? What is the known error rate of the diagnostic test used? Where are the blind, peer-reviewed control studies proving this child's fear was implanted rather than experienced?"
 						</blockquote>
 						<p>When pressed on methodology, custody evaluators cannot produce standardized testing, objective scoring criteria, or peer-reviewed validity metrics—because none exist.</p>
+
+						<!-- Interactive Knowledge Check -->
+						<hr />
+						<div class="box" style="background-color: #f9fafb; border-left: 4px solid #2d313c; margin: 2em 0;">
+							<h3 style="margin-top: 0;">Practice Check: Dismantling Pseudoscience & Reactive Abuse</h3>
+							<p style="font-size: 0.9em; color: #555;">Test your grasp of clinical consensus, reactive abuse, and modern rebranded terms.</p>
+							<div id="quiz-container"></div>
+						</div>
+
+						<!-- Page Flow Navigation -->
+						<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1em; margin-top: 2em;">
+							<a href="who-is-your-judge.html" class="button">← Previous: Who Really Is Your Judge?</a>
+							<a href="language.html" class="button primary">Next: Decoding Courtroom Rhetoric →</a>
+						</div>
 					</div>
 				</div>
 
@@ -223,6 +237,104 @@
 			<script src="assets/js/breakpoints.min.js"></script>
 			<script src="assets/js/util.js"></script>
 			<script src="assets/js/main.js"></script>
+			<script>
+			(function() {
+				const quizData = [
+					{
+						q: "1. What is the official status of 'Parental Alienation Syndrome' (PAS) in the DSM-5-TR and ICD-11?",
+						options: [
+							"It is listed as an acute childhood trauma disorder",
+							"It is excluded from both manuals due to a lack of supporting empirical or clinical evidence",
+							"It is recognized only when diagnosed by a family court mediator",
+							"It is classified as a subtype of Bipolar Disorder"
+						],
+						answer: 1,
+						explanation: "Both the American Psychiatric Association (DSM-5-TR) and World Health Organization (ICD-11) exclude PAS because no well-controlled empirical studies validate it."
+					},
+					{
+						q: "2. What is 'Reactive Abuse' as defined by the National Domestic Violence Hotline?",
+						options: [
+							"When two partners are equally abusive toward one another",
+							"When a victim pushed to their breaking point responds with aggressive self-defense, which the abuser then uses to paint the survivor as the aggressor",
+							"When a child fabricates abuse allegations during a divorce",
+							"A standardized psychological test used in custody evaluations"
+						],
+						answer: 1,
+						explanation: "Reactive abuse occurs when a survivor defends themselves after prolonged abuse; perpetrators frequently exploit that defensive reaction to portray the victim as unstable or abusive."
+					},
+					{
+						q: "3. Which modern courtroom terms are commonly used to rebrand 'Parental Alienation Syndrome' without using the word 'syndrome'?",
+						options: [
+							"Resist/Refuse Dynamic (RRD) and Parent-Child Contact Problems (PCCP)",
+							"Substantiated Coercive Control and Trauma Bonding",
+							"Daubert Gatekeeping and Frye Admissibility",
+							"Guardian ad Litem Statutory Review"
+						],
+						answer: 0,
+						explanation: "Terms like 'Resist/Refuse Dynamic' (RRD), 'Parental Alienating Behaviors' (PAB), and 'Parent-Child Contact Problems' (PCCP) repackage the same unvalidated assumptions under new labels."
+					}
+				];
+				renderPseudoQuiz("quiz-container", quizData);
+			})();
+
+			function renderPseudoQuiz(containerId, questions) {
+				const container = document.getElementById(containerId);
+				if (!container) return;
+				let html = "";
+				questions.forEach((item, qIdx) => {
+					html += `<div style="margin-bottom: 1.5em; padding-bottom: 1em; border-bottom: 1px solid #e1e4e8;">
+						<p style="font-weight: 700; margin-bottom: 0.75em;">${item.q}</p>`;
+					item.options.forEach((opt, oIdx) => {
+						html += `<div style="margin-bottom: 0.4em;">
+							<input type="radio" id="${containerId}_q${qIdx}_o${oIdx}" name="${containerId}_q${qIdx}" value="${oIdx}">
+							<label for="${containerId}_q${qIdx}_o${oIdx}" style="font-weight: 400; cursor: pointer;">${opt}</label>
+						</div>`;
+					});
+					html += `<div id="${containerId}_fb_${qIdx}" style="display: none; margin-top: 0.75em; padding: 0.75em; border-radius: 4px; font-size: 0.9em;"></div>
+					</div>`;
+				});
+				html += `<ul class="actions" style="margin-bottom: 0;">
+					<li><button type="button" class="button primary small" onclick="gradePseudoQuiz('${containerId}')">Check Answers</button></li>
+					<li><button type="button" class="button small" onclick="resetPseudoQuiz('${containerId}')">Reset</button></li>
+				</ul>
+				<p id="${containerId}_score" style="font-weight: 700; margin-top: 1em; margin-bottom: 0;"></p>`;
+				container.innerHTML = html;
+				container._questions = questions;
+			}
+
+			function gradePseudoQuiz(containerId) {
+				const container = document.getElementById(containerId);
+				const questions = container._questions;
+				let score = 0;
+				questions.forEach((item, qIdx) => {
+					const selected = document.querySelector(`input[name="${containerId}_q${qIdx}"]:checked`);
+					const fb = document.getElementById(`${containerId}_fb_${qIdx}`);
+					fb.style.display = "block";
+					if (!selected) {
+						fb.style.backgroundColor = "#fff3cd";
+						fb.style.color = "#856404";
+						fb.innerHTML = "Please select an answer.";
+						return;
+					}
+					if (parseInt(selected.value, 10) === item.answer) {
+						score++;
+						fb.style.backgroundColor = "#d4edda";
+						fb.style.color = "#155724";
+						fb.innerHTML = `<strong>Correct!</strong> ${item.explanation}`;
+					} else {
+						fb.style.backgroundColor = "#f8d7da";
+						fb.style.color = "#721c24";
+						fb.innerHTML = `<strong>Incorrect.</strong> ${item.explanation}`;
+					}
+				});
+				document.getElementById(`${containerId}_score`).textContent = `Score: ${score} out of ${questions.length}`;
+			}
+
+			function resetPseudoQuiz(containerId) {
+				const container = document.getElementById(containerId);
+				renderPseudoQuiz(containerId, container._questions);
+			}
+			</script>
 
 	</body>
 </html>
