@@ -125,6 +125,20 @@
 							</div>
 						</div>
 
+						<!-- Interactive Knowledge Check -->
+						<hr />
+						<div class="box" style="background-color: #f9fafb; border-left: 4px solid #2d313c; margin: 2em 0;">
+							<h3 style="margin-top: 0;">Practice Check: Judicial Background & Accountability</h3>
+							<p style="font-size: 0.9em; color: #555;">Review key concepts regarding judicial career paths and public vetting.</p>
+							<div id="quiz-container"></div>
+						</div>
+
+						<!-- Page Flow Navigation -->
+						<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1em; margin-top: 2em;">
+							<a href="how-courts-rule.html" class="button">← Previous: Understanding Family Courts</a>
+							<a href="alienation.html" class="button primary">Next: The Disproved Science →</a>
+						</div>
+
 					</div>
 				</div>
 
@@ -171,6 +185,93 @@
 			<script src="assets/js/breakpoints.min.js"></script>
 			<script src="assets/js/util.js"></script>
 			<script src="assets/js/main.js"></script>
+			<script>
+			(function() {
+				const quizData = [
+					{
+						q: "1. What professional background is universally required before an individual can take the bench as a judge?",
+						options: [
+							"Clinical psychology licensing",
+							"Prior work experience as a practicing lawyer",
+							"Child welfare social work certification",
+							"Prior service as a jury foreperson"
+						],
+						answer: 1,
+						explanation: "Every judge must first practice as an attorney, bringing adversarial litigation norms and career conditioning onto the bench."
+					},
+					{
+						q: "2. Why is researching a specific judge's appointment history and retention record valuable for protective parents?",
+						options: [
+							"It allows litigants to automatically replace the judge without cause",
+							"It reveals patterns in how the judge treats unvalidated claims and highlights public accountability records",
+							"It guarantees an automatic reversal on appeal",
+							"It exempts the litigant from filing evidentiary motions"
+						],
+						answer: 1,
+						explanation: "Understanding a judge's background, past rulings, and retention ballot history helps litigants tailor their evidentiary strategy and avoid relying solely on 'common sense' assumptions."
+					}
+				];
+				renderPseudoQuiz("quiz-container", quizData);
+			})();
+
+			function renderPseudoQuiz(containerId, questions) {
+				const container = document.getElementById(containerId);
+				if (!container) return;
+				let html = "";
+				questions.forEach((item, qIdx) => {
+					html += `<div style="margin-bottom: 1.5em; padding-bottom: 1em; border-bottom: 1px solid #e1e4e8;">
+						<p style="font-weight: 700; margin-bottom: 0.75em;">${item.q}</p>`;
+					item.options.forEach((opt, oIdx) => {
+						html += `<div style="margin-bottom: 0.4em;">
+							<input type="radio" id="${containerId}_q${qIdx}_o${oIdx}" name="${containerId}_q${qIdx}" value="${oIdx}">
+							<label for="${containerId}_q${qIdx}_o${oIdx}" style="font-weight: 400; cursor: pointer;">${opt}</label>
+						</div>`;
+					});
+					html += `<div id="${containerId}_fb_${qIdx}" style="display: none; margin-top: 0.75em; padding: 0.75em; border-radius: 4px; font-size: 0.9em;"></div>
+					</div>`;
+				});
+				html += `<ul class="actions" style="margin-bottom: 0;">
+					<li><button type="button" class="button primary small" onclick="gradePseudoQuiz('${containerId}')">Check Answers</button></li>
+					<li><button type="button" class="button small" onclick="resetPseudoQuiz('${containerId}')">Reset</button></li>
+				</ul>
+				<p id="${containerId}_score" style="font-weight: 700; margin-top: 1em; margin-bottom: 0;"></p>`;
+				container.innerHTML = html;
+				container._questions = questions;
+			}
+
+			function gradePseudoQuiz(containerId) {
+				const container = document.getElementById(containerId);
+				const questions = container._questions;
+				let score = 0;
+				questions.forEach((item, qIdx) => {
+					const selected = document.querySelector(`input[name="${containerId}_q${qIdx}"]:checked`);
+					const fb = document.getElementById(`${containerId}_fb_${qIdx}`);
+					fb.style.display = "block";
+					if (!selected) {
+						fb.style.backgroundColor = "#fff3cd";
+						fb.style.color = "#856404";
+						fb.innerHTML = "Please select an answer.";
+						return;
+					}
+					if (parseInt(selected.value, 10) === item.answer) {
+						score++;
+						fb.style.backgroundColor = "#d4edda";
+						fb.style.color = "#155724";
+						fb.innerHTML = `<strong>Correct!</strong> ${item.explanation}`;
+					} else {
+						fb.style.backgroundColor = "#f8d7da";
+						fb.style.color = "#721c24";
+						fb.innerHTML = `<strong>Incorrect.</strong> ${item.explanation}`;
+					}
+				});
+				document.getElementById(`${containerId}_score`).textContent = `Score: ${score} out of ${questions.length}`;
+			}
+
+			function resetPseudoQuiz(containerId) {
+				const container = document.getElementById(containerId);
+				renderPseudoQuiz(containerId, container._questions);
+			}
+			</script>
 
 	</body>
 </html>
