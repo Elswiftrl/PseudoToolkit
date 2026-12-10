@@ -103,13 +103,27 @@
 
 						<hr />
 
-						<h2>The real world game:</h2>
+						<h2>The Real-World Impact: The Double Bind</h2>
 						<p>This vocabulary creates an inescapable double bind for protective parents:</p>
 						<ul>
 							<li>If you <strong>report abuse</strong>, you are labeled <em>alienating</em>, <em>uncooperative</em>, or <em>hostile</em>.</li>
 							<li>If you <strong>fail to report abuse</strong>, child welfare services or the court can accuse you of <em>failure to protect</em>.</li>
 						</ul>
 						<p>Understanding this linguistic framework allows legal counsel to file motions in limine, challenge the foundation of non-standard diagnostic terms, and prevent subjective impressions from masquerading as clinical facts.</p>
+
+						<!-- Interactive Knowledge Check -->
+						<hr />
+						<div class="box" style="background-color: #f9fafb; border-left: 4px solid #2d313c; margin: 2em 0;">
+							<h3 style="margin-top: 0;">Practice Check: Decoding Courtroom Rhetoric</h3>
+							<p style="font-size: 0.9em; color: #555;">Match protective parenting actions to how evaluators reframe them in court.</p>
+							<div id="quiz-container"></div>
+						</div>
+
+						<!-- Page Flow Navigation -->
+						<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1em; margin-top: 2em;">
+							<a href="alienation.html" class="button">← Previous: The Disproved Science</a>
+							<a href="cases.html" class="button primary">Next: Case Archives & Reforms →</a>
+						</div>
 					</div>
 				</div>
 
@@ -156,5 +170,103 @@
 			<script src="assets/js/breakpoints.min.js"></script>
 			<script src="assets/js/util.js"></script>
 			<script src="assets/js/main.js"></script>
+			<script>
+			(function() {
+				const quizData = [
+					{
+						q: "1. When a protective parent documents bruises or behavioral regression after visits, how is that action frequently reframed in custody evaluations?",
+						options: [
+							"Diligent statutory compliance",
+							"'Hyper-vigilant' or 'obsessive record keeping'",
+							"Objective forensic documentation",
+							"Trauma-informed primary caretaking"
+						],
+						answer: 1,
+						explanation: "Evaluators often label careful documentation as 'hyper-vigilance' or 'obsessive record keeping' to suggest the protective parent is manufacturing evidence."
+					},
+					{
+						q: "2. How does labeling a case a 'High-Conflict Couple' distort domestic abuse dynamics?",
+						options: [
+							"It triggers automatic criminal prosecution of the abuser",
+							"It creates false moral equivalence by erasing perpetrator accountability and implying both parents are equally at fault",
+							"It disqualifies custody evaluators from testifying",
+							"It grants sole custody to the primary caretaker"
+						],
+						answer: 1,
+						explanation: "The 'high-conflict' label flattens one-sided abuse and protective litigation into a mutual dispute where both parents share blame."
+					},
+					{
+						q: "3. What is the 'Double Bind' faced by protective parents in family court?",
+						options: [
+							"Being required to hire two separate attorneys",
+							"Being accused of 'alienation' if you report abuse, versus being accused of 'failure to protect' if you do not report it",
+							"Having to file motions in both state and federal court simultaneously",
+							"Being forced to choose between child support and visitation"
+						],
+						answer: 1,
+						explanation: "Protective parents are penalized either way: reporting abuse triggers 'alienating/hostile' labels, while withholding reports risks 'failure to protect' accusations."
+					}
+				];
+				renderPseudoQuiz("quiz-container", quizData);
+			})();
+
+			function renderPseudoQuiz(containerId, questions) {
+				const container = document.getElementById(containerId);
+				if (!container) return;
+				let html = "";
+				questions.forEach((item, qIdx) => {
+					html += `<div style="margin-bottom: 1.5em; padding-bottom: 1em; border-bottom: 1px solid #e1e4e8;">
+						<p style="font-weight: 700; margin-bottom: 0.75em;">${item.q}</p>`;
+					item.options.forEach((opt, oIdx) => {
+						html += `<div style="margin-bottom: 0.4em;">
+							<input type="radio" id="${containerId}_q${qIdx}_o${oIdx}" name="${containerId}_q${qIdx}" value="${oIdx}">
+							<label for="${containerId}_q${qIdx}_o${oIdx}" style="font-weight: 400; cursor: pointer;">${opt}</label>
+						</div>`;
+					});
+					html += `<div id="${containerId}_fb_${qIdx}" style="display: none; margin-top: 0.75em; padding: 0.75em; border-radius: 4px; font-size: 0.9em;"></div>
+					</div>`;
+				});
+				html += `<ul class="actions" style="margin-bottom: 0;">
+					<li><button type="button" class="button primary small" onclick="gradePseudoQuiz('${containerId}')">Check Answers</button></li>
+					<li><button type="button" class="button small" onclick="resetPseudoQuiz('${containerId}')">Reset</button></li>
+				</ul>
+				<p id="${containerId}_score" style="font-weight: 700; margin-top: 1em; margin-bottom: 0;"></p>`;
+				container.innerHTML = html;
+				container._questions = questions;
+			}
+
+			function gradePseudoQuiz(containerId) {
+				const container = document.getElementById(containerId);
+				const questions = container._questions;
+				let score = 0;
+				questions.forEach((item, qIdx) => {
+					const selected = document.querySelector(`input[name="${containerId}_q${qIdx}"]:checked`);
+					const fb = document.getElementById(`${containerId}_fb_${qIdx}`);
+					fb.style.display = "block";
+					if (!selected) {
+						fb.style.backgroundColor = "#fff3cd";
+						fb.style.color = "#856404";
+						fb.innerHTML = "Please select an answer.";
+						return;
+					}
+					if (parseInt(selected.value, 10) === item.answer) {
+						score++;
+						fb.style.backgroundColor = "#d4edda";
+						fb.style.color = "#155724";
+						fb.innerHTML = `<strong>Correct!</strong> ${item.explanation}`;
+					} else {
+						fb.style.backgroundColor = "#f8d7da";
+						fb.style.color = "#721c24";
+						fb.innerHTML = `<strong>Incorrect.</strong> ${item.explanation}`;
+					}
+				});
+				document.getElementById(`${containerId}_score`).textContent = `Score: ${score} out of ${questions.length}`;
+			}
+
+			function resetPseudoQuiz(containerId) {
+				const container = document.getElementById(containerId);
+				renderPseudoQuiz(containerId, container._questions);
+			}
+			</script>
 	</body>
 </html>
