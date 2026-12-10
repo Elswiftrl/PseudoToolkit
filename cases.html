@@ -123,6 +123,20 @@
 						<h3>State-Level Adoption & Pending Protections</h3>
 						<p>Following the federal framework, states including California (Piqui’s Law, SB 331), Colorado (HB 23-1178), Tennessee, and Pennsylvania have enacted statutes curbing private reunification camps and requiring mandatory judicial training on coercive control.</p>
 						<p>Efforts are underway across additional states, including Kansas, to explicitly align state domestic relations statutes (such as K.S.A. § 23-3203) with the standards established by Kayden's Law, closing the procedural loopholes exploited by forensic custody evaluators.</p>
+
+						<!-- Interactive Knowledge Check -->
+						<hr />
+						<div class="box" style="background-color: #f9fafb; border-left: 4px solid #2d313c; margin: 2em 0;">
+							<h3 style="margin-top: 0;">Practice Check: Empirical Data & Legislative Reforms</h3>
+							<p style="font-size: 0.9em; color: #555;">Review key findings from national custody research and federal reforms.</p>
+							<div id="quiz-container"></div>
+						</div>
+
+						<!-- Page Flow Navigation -->
+						<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1em; margin-top: 2em;">
+							<a href="language.html" class="button">← Previous: Decoding Courtroom Rhetoric</a>
+							<a href="about-us.html" class="button primary">Next: About Us →</a>
+						</div>
 					</div>
 				</div>
 
@@ -169,6 +183,93 @@
 			<script src="assets/js/breakpoints.min.js"></script>
 			<script src="assets/js/util.js"></script>
 			<script src="assets/js/main.js"></script>
+			<script>
+			(function() {
+				const quizData = [
+					{
+						q: "1. According to the Meier et al. (2019) study of 4,388 custody opinions, how often do courts reject a mother's physical or sexual abuse allegation when the father cross-claims alienation?",
+						options: [
+							"Less than 15% of cases",
+							"Approximately 35% of cases",
+							"Over 70% of cases",
+							"Only when criminal charges are pending"
+						],
+						answer: 2,
+						explanation: "Meier et al. found that when fathers cross-claim alienation against abuse allegations, courts reject the abuse claims in over 70% of cases."
+					},
+					{
+						q: "2. Which practice does the federal Kayden's Law (VAWA Reauthorization Act of 2022) seek to prohibit in custody cases?",
+						options: [
+							"Allowing licensed trauma therapists to testify",
+							"Ordering children into coercive reunification camps that use isolation, physical restraint, or deprivation of the primary caregiver",
+							"Applying Daubert evidentiary reliability standards",
+							"Reviewing prior criminal convictions before granting visitation"
+						],
+						answer: 1,
+						explanation: "Kayden's Law incentivizes states to ban coercive reunification programs and require qualified expert testimony on domestic violence and child trauma."
+					}
+				];
+				renderPseudoQuiz("quiz-container", quizData);
+			})();
+
+			function renderPseudoQuiz(containerId, questions) {
+				const container = document.getElementById(containerId);
+				if (!container) return;
+				let html = "";
+				questions.forEach((item, qIdx) => {
+					html += `<div style="margin-bottom: 1.5em; padding-bottom: 1em; border-bottom: 1px solid #e1e4e8;">
+						<p style="font-weight: 700; margin-bottom: 0.75em;">${item.q}</p>`;
+					item.options.forEach((opt, oIdx) => {
+						html += `<div style="margin-bottom: 0.4em;">
+							<input type="radio" id="${containerId}_q${qIdx}_o${oIdx}" name="${containerId}_q${qIdx}" value="${oIdx}">
+							<label for="${containerId}_q${qIdx}_o${oIdx}" style="font-weight: 400; cursor: pointer;">${opt}</label>
+						</div>`;
+					});
+					html += `<div id="${containerId}_fb_${qIdx}" style="display: none; margin-top: 0.75em; padding: 0.75em; border-radius: 4px; font-size: 0.9em;"></div>
+					</div>`;
+				});
+				html += `<ul class="actions" style="margin-bottom: 0;">
+					<li><button type="button" class="button primary small" onclick="gradePseudoQuiz('${containerId}')">Check Answers</button></li>
+					<li><button type="button" class="button small" onclick="resetPseudoQuiz('${containerId}')">Reset</button></li>
+				</ul>
+				<p id="${containerId}_score" style="font-weight: 700; margin-top: 1em; margin-bottom: 0;"></p>`;
+				container.innerHTML = html;
+				container._questions = questions;
+			}
+
+			function gradePseudoQuiz(containerId) {
+				const container = document.getElementById(containerId);
+				const questions = container._questions;
+				let score = 0;
+				questions.forEach((item, qIdx) => {
+					const selected = document.querySelector(`input[name="${containerId}_q${qIdx}"]:checked`);
+					const fb = document.getElementById(`${containerId}_fb_${qIdx}`);
+					fb.style.display = "block";
+					if (!selected) {
+						fb.style.backgroundColor = "#fff3cd";
+						fb.style.color = "#856404";
+						fb.innerHTML = "Please select an answer.";
+						return;
+					}
+					if (parseInt(selected.value, 10) === item.answer) {
+						score++;
+						fb.style.backgroundColor = "#d4edda";
+						fb.style.color = "#155724";
+						fb.innerHTML = `<strong>Correct!</strong> ${item.explanation}`;
+					} else {
+						fb.style.backgroundColor = "#f8d7da";
+						fb.style.color = "#721c24";
+						fb.innerHTML = `<strong>Incorrect.</strong> ${item.explanation}`;
+					}
+				});
+				document.getElementById(`${containerId}_score`).textContent = `Score: ${score} out of ${questions.length}`;
+			}
+
+			function resetPseudoQuiz(containerId) {
+				const container = document.getElementById(containerId);
+				renderPseudoQuiz(containerId, container._questions);
+			}
+			</script>
 
 	</body>
 </html>
