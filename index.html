@@ -271,7 +271,8 @@
 			<script>
 			(function() {
 				const params = new URLSearchParams(window.location.search);
-				if (params.get("completed") !== "true") return;
+				const isUnlocked = window.PseudoProgress && window.PseudoProgress.isComplete();
+				if (params.get("completed") !== "true" || !isUnlocked) return;
 
 				const overlay = document.getElementById("pt-thankyou-overlay");
 				const closeBtn = document.getElementById("pt-thankyou-close");
