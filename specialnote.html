@@ -139,7 +139,12 @@
 
 				if (window.PseudoProgress.isComplete()) {
 					btn.textContent = "Complete";
-					btn.href = "index.html?completed=true";
+					btn.href = "index.html";
+					btn.addEventListener("click", function() {
+						try {
+							sessionStorage.setItem("pt_trigger_celebration", "true");
+						} catch (e) {}
+					});
 				} else {
 					const missing = window.PseudoProgress.getMissingPages();
 					const visitedCount = window.PseudoProgress.getVisitedCount();
