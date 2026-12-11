@@ -130,7 +130,7 @@
 			<script src="assets/js/browser.min.js"></script>
 			<script src="assets/js/breakpoints.min.js"></script>
 			<script src="assets/js/util.js"></script>
-			<script src="assets/js/main.js"></script>
+			<script src="assets/js/main.js?v=2"></script>
 			<script>
 			(function() {
 				const btn = document.getElementById("pt-complete-link");
@@ -139,7 +139,7 @@
 
 				if (window.PseudoProgress.isComplete()) {
 					btn.textContent = "Complete";
-					btn.href = "index.html";
+					btn.href = "index.html#completed";
 					btn.addEventListener("click", function() {
 						try {
 							sessionStorage.setItem("pt_trigger_celebration", "true");
