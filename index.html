@@ -262,30 +262,37 @@
 		</div>
 
 		<!-- Scripts -->
+			<!-- Scripts -->
 			<script src="assets/js/jquery.min.js"></script>
 			<script src="assets/js/browser.min.js"></script>
 			<script src="assets/js/breakpoints.min.js"></script>
 			<script src="assets/js/util.js"></script>
-			<script src="assets/js/main.js"></script>
+			<script src="assets/js/main.js?v=2"></script>
 			<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 			<script>
-			window.addEventListener("load", function() {
-				let shouldTrigger = false;
+			(function() {
+				let fromStorage = false;
 				try {
-					shouldTrigger = sessionStorage.getItem("pt_trigger_celebration") === "true";
-					if (shouldTrigger) {
+					fromStorage = sessionStorage.getItem("pt_trigger_celebration") === "true";
+					if (fromStorage) {
 						sessionStorage.removeItem("pt_trigger_celebration");
 					}
 				} catch (e) {}
 
+				const fromHash = window.location.hash === "#completed";
 				const isUnlocked = window.PseudoProgress && window.PseudoProgress.isComplete();
-				if (!shouldTrigger || !isUnlocked) return;
+
+				if ((!fromStorage && !fromHash) || !isUnlocked) return;
+
+				if (fromHash && window.history && window.history.replaceState) {
+					window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+				}
 
 				const overlay = document.getElementById("pt-thankyou-overlay");
 				const closeBtn = document.getElementById("pt-thankyou-close");
 				if (!overlay) return;
 
-				// Show the Thank You popup AFTER index.html finishes loading, with no auto-close timer
+				// Show the Thank You popup and leave it open until the reader closes it
 				overlay.classList.add("is-visible");
 
 				// Launch celebratory confetti above the modal
@@ -327,8 +334,7 @@
 						closeModal();
 					}
 				});
-			});
+			})();
 			</script>
-
 	</body>
 </html>
