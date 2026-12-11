@@ -15,6 +15,54 @@
 		<link rel="stylesheet" href="assets/css/main.css" />
 		<link rel="stylesheet" href="assets/css/custom-theme.css" />
 		<noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
+		<style>
+			/* Thank You Modal Overlay */
+			.pt-thankyou-overlay {
+				display: none;
+				position: fixed;
+				inset: 0;
+				background: rgba(24, 28, 36, 0.65);
+				backdrop-filter: blur(3px);
+				z-index: 10000;
+				align-items: center;
+				justify-content: center;
+				padding: 1.5em;
+				animation: ptFadeIn 0.25s ease-out;
+			}
+			.pt-thankyou-overlay.is-visible {
+				display: flex;
+			}
+			.pt-thankyou-modal {
+				background: #ffffff;
+				border-radius: 8px;
+				max-width: 480px;
+				width: 100%;
+				padding: 2.25em 2em;
+				text-align: center;
+				box-shadow: 0 18px 45px rgba(0, 0, 0, 0.22);
+				border-top: 5px solid #2d313c;
+				animation: ptPopIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+			}
+			.pt-thankyou-modal h2 {
+				margin: 0 0 0.5em 0;
+				font-size: 1.6em;
+				letter-spacing: 0.04em;
+			}
+			.pt-thankyou-modal p {
+				margin: 0 0 1.5em 0;
+				font-size: 1em;
+				line-height: 1.65;
+				color: #444;
+			}
+			@keyframes ptFadeIn {
+				from { opacity: 0; }
+				to { opacity: 1; }
+			}
+			@keyframes ptPopIn {
+				from { opacity: 0; transform: scale(0.92) translateY(8px); }
+				to { opacity: 1; transform: scale(1) translateY(0); }
+			}
+		</style>
 	</head>
 	<body class="is-preload">
 		<div id="wrapper">
@@ -167,6 +215,15 @@
 					</div>
 				</div>
 
+			<!-- Thank You Popup Modal -->
+				<div id="pt-thankyou-overlay" class="pt-thankyou-overlay" role="dialog" aria-modal="true" aria-labelledby="pt-thankyou-title">
+					<div class="pt-thankyou-modal">
+						<h2 id="pt-thankyou-title">Thank You for Reading</h2>
+						<p>Thank you for taking the time to explore PseudoToolkit. Keep going—informed advocacy protects children and families.</p>
+						<button type="button" id="pt-thankyou-close" class="button primary small">Close</button>
+					</div>
+				</div>
+
 			<!-- Footer -->
 				<footer id="footer">
 					<div class="inner">
@@ -210,6 +267,67 @@
 			<script src="assets/js/breakpoints.min.js"></script>
 			<script src="assets/js/util.js"></script>
 			<script src="assets/js/main.js"></script>
+			<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+			<script>
+			(function() {
+				const params = new URLSearchParams(window.location.search);
+				if (params.get("completed") !== "true") return;
+
+				const overlay = document.getElementById("pt-thankyou-overlay");
+				const closeBtn = document.getElementById("pt-thankyou-close");
+				if (!overlay) return;
+
+				// Show the Thank You popup with no auto-close timer
+				overlay.classList.add("is-visible");
+
+				// Clean up the URL so refreshing the homepage won't re-trigger the popup
+				if (window.history && window.history.replaceState) {
+					const cleanUrl = window.location.pathname + window.location.hash;
+					window.history.replaceState({}, document.title, cleanUrl);
+				}
+
+				// Launch celebratory confetti above the modal
+				if (typeof confetti === "function") {
+					confetti({
+						particleCount: 110,
+						spread: 75,
+						origin: { y: 0.6 },
+						zIndex: 10001
+					});
+					setTimeout(function() {
+						confetti({
+							particleCount: 60,
+							angle: 60,
+							spread: 55,
+							origin: { x: 0, y: 0.65 },
+							zIndex: 10001
+						});
+						confetti({
+							particleCount: 60,
+							angle: 120,
+							spread: 55,
+							origin: { x: 1, y: 0.65 },
+							zIndex: 10001
+						});
+					}, 250);
+				}
+
+				function closeModal() {
+					overlay.classList.remove("is-visible");
+				}
+
+				if (closeBtn) {
+					closeBtn.addEventListener("click", closeModal);
+				}
+
+				// Also allow closing by clicking outside the modal box
+				overlay.addEventListener("click", function(e) {
+					if (e.target === overlay) {
+						closeModal();
+					}
+				});
+			})();
+			</script>
 
 	</body>
 </html>
