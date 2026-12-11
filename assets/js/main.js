@@ -183,3 +183,65 @@
 			});
 
 })(jQuery);
+
+/* PseudoToolkit Full-Site Reading Progress Tracker */
+(function() {
+	const REQUIRED_PAGES = [
+		{ file: "index.html", title: "Home" },
+		{ file: "how-courts-rule.html", title: "Understanding Family Courts" },
+		{ file: "who-is-your-judge.html", title: "Who Really Is Your Judge?" },
+		{ file: "alienation.html", title: "The Disproved Science" },
+		{ file: "language.html", title: "Decoding Courtroom Rhetoric" },
+		{ file: "cases.html", title: "Case Archives & Reforms" },
+		{ file: "about-us.html", title: "About Us" },
+		{ file: "sources.html", title: "Sources & Legal Authorities" },
+		{ file: "specialnote.html", title: "Special Note" }
+	];
+	const STORAGE_KEY = "pt_visited_pages";
+
+	function getCurrentPageFile() {
+		let path = window.location.pathname.split("/").pop();
+		if (!path || path === "") return "index.html";
+		return path.toLowerCase();
+	}
+
+	function getVisitedSet() {
+		try {
+			const raw = localStorage.getItem(STORAGE_KEY);
+			const arr = raw ? JSON.parse(raw) : [];
+			return new Set(Array.isArray(arr) ? arr : []);
+		} catch (e) {
+			return new Set();
+		}
+	}
+
+	function saveVisitedSet(set) {
+		try {
+			localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set)));
+		} catch (e) {
+			// Ignore storage errors in strict private browsing modes
+		}
+	}
+
+	// Record current page visit if it is one of the 9 core pages
+	const currentFile = getCurrentPageFile();
+	const visited = getVisitedSet();
+	if (REQUIRED_PAGES.some(p => p.file === currentFile)) {
+		visited.add(currentFile);
+		saveVisitedSet(visited);
+	}
+
+	// Expose helper globally for specialnote.html and index.html
+	window.PseudoProgress = {
+		requiredPages: REQUIRED_PAGES,
+		getVisitedCount: function() {
+			return REQUIRED_PAGES.filter(p => visited.has(p.file)).length;
+		},
+		getMissingPages: function() {
+			return REQUIRED_PAGES.filter(p => !visited.has(p.file));
+		},
+		isComplete: function() {
+			return REQUIRED_PAGES.every(p => visited.has(p.file));
+		}
+	};
+})();
