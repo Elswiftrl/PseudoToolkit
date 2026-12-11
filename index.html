@@ -269,23 +269,24 @@
 			<script src="assets/js/main.js"></script>
 			<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 			<script>
-			(function() {
-				const params = new URLSearchParams(window.location.search);
+			window.addEventListener("load", function() {
+				let shouldTrigger = false;
+				try {
+					shouldTrigger = sessionStorage.getItem("pt_trigger_celebration") === "true";
+					if (shouldTrigger) {
+						sessionStorage.removeItem("pt_trigger_celebration");
+					}
+				} catch (e) {}
+
 				const isUnlocked = window.PseudoProgress && window.PseudoProgress.isComplete();
-				if (params.get("completed") !== "true" || !isUnlocked) return;
+				if (!shouldTrigger || !isUnlocked) return;
 
 				const overlay = document.getElementById("pt-thankyou-overlay");
 				const closeBtn = document.getElementById("pt-thankyou-close");
 				if (!overlay) return;
 
-				// Show the Thank You popup with no auto-close timer
+				// Show the Thank You popup AFTER index.html finishes loading, with no auto-close timer
 				overlay.classList.add("is-visible");
-
-				// Clean up the URL so refreshing the homepage won't re-trigger the popup
-				if (window.history && window.history.replaceState) {
-					const cleanUrl = window.location.pathname + window.location.hash;
-					window.history.replaceState({}, document.title, cleanUrl);
-				}
 
 				// Launch celebratory confetti above the modal
 				if (typeof confetti === "function") {
@@ -321,13 +322,12 @@
 					closeBtn.addEventListener("click", closeModal);
 				}
 
-				// Also allow closing by clicking outside the modal box
 				overlay.addEventListener("click", function(e) {
 					if (e.target === overlay) {
 						closeModal();
 					}
 				});
-			})();
+			});
 			</script>
 
 	</body>
