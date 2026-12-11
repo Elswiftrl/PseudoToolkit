@@ -80,9 +80,10 @@
 
 						<!-- Page Flow Navigation -->
 						<hr />
-						<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1em; margin-top: 2em;">
+						<p id="pt-progress-notice" style="display: none; font-size: 0.9em; color: #555; margin-bottom: 1em;"></p>
+						<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1em; margin-top: 1.5em;">
 							<a href="sources.html" class="button">← Previous: Sources & Legal Authorities</a>
-							<a href="index.html?completed=true" class="button primary">Complete</a>
+							<a href="index.html" id="pt-complete-link" class="button primary">Return Home →</a>
 						</div>
 					</div>
 				</div>
@@ -130,6 +131,32 @@
 			<script src="assets/js/breakpoints.min.js"></script>
 			<script src="assets/js/util.js"></script>
 			<script src="assets/js/main.js"></script>
+			<script>
+			(function() {
+				const btn = document.getElementById("pt-complete-link");
+				const notice = document.getElementById("pt-progress-notice");
+				if (!btn || !window.PseudoProgress) return;
+
+				if (window.PseudoProgress.isComplete()) {
+					btn.textContent = "Complete";
+					btn.href = "index.html?completed=true";
+				} else {
+					const missing = window.PseudoProgress.getMissingPages();
+					const visitedCount = window.PseudoProgress.getVisitedCount();
+					const totalCount = window.PseudoProgress.requiredPages.length;
+					const nextUnread = missing[0];
+
+					btn.textContent = `Next Unread: ${nextUnread.title} (${visitedCount}/${totalCount}) →`;
+					btn.href = nextUnread.file;
+
+					if (notice) {
+						const missingNames = missing.map(p => p.title).join(", ");
+						notice.style.display = "block";
+						notice.innerHTML = `<strong>Progress (${visitedCount} of ${totalCount} pages visited):</strong> Visit the remaining section${missing.length > 1 ? "s" : ""} (<em>${missingNames}</em>) to unlock the Complete celebration.`;
+					}
+				}
+			})();
+			</script>
 
 	</body>
 </html>
